@@ -2,14 +2,45 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>보이지 않던 개인정보 | IoT Privacy Lab</title>
+<title>온디바이스 연합학습 | IoT Privacy Lab</title>
 <link rel="stylesheet" href="./assets/css/styles.css">
 <script src="./assets/js/app.js" defer></script>
+<style>
+.deck-nav { display: flex; flex-wrap: wrap; gap: 10px 22px; padding: 8px 0 20px; }
+.deck-nav a, .deck-cover a, .deck-demo summary, .deck-label { color: #63e6c4; text-underline-offset: 4px; }
+.deck-slide { margin-bottom: 20px; padding: clamp(16px, 4vw, 44px); border: 1px solid #37495f; border-radius: 20px; background: #101d2e; color: #f2f7ff; scroll-margin-top: 16px; }
+.deck-cover { padding-block: clamp(42px, 8vw, 90px); background: linear-gradient(125deg, #12243a, #103535); }
+.deck-cover h1 { margin: 0; font-size: clamp(2rem, 6vw, 4.5rem); line-height: 1.15; }
+.deck-slide > h2 { margin: 0; font-size: clamp(1.35rem, 3vw, 2.4rem); }
+.deck-slide > p, .deck-flow p { line-height: 1.65; }
+.deck-demo summary { cursor: pointer; font-weight: 700; margin-bottom: 16px; }
+.deck-flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 14px; padding: 0; list-style-position: inside; }
+.deck-flow li { padding: 16px; border-radius: 12px; background: #20334a; }
+.deck-flow p { margin-bottom: 0; }
+.deck-note { padding-left: 14px; border-left: 3px solid #63e6c4; }
+.deck-table th, .deck-table td { text-align: left; white-space: normal; }
+</style>
 </head>
 <body>
 <main class="wrap">
-<header class="top"><div><div class="eyebrow">IoT OPEN ISSUE · INTERACTIVE DEMO</div><h1>평범한 센서 데이터가<br>개인정보가 되는 순간</h1><p class="lead">스마트홈의 두 센서는 단순한 수치만 보냅니다. 그런데 클라우드가 데이터를 모아 분석하면 무엇을 알 수 있을까요?</p></div><span class="tag">100% 가상 데이터 · 로컬 실행</span>
-</header>
+<nav class="deck-nav" aria-label="발표 순서">
+<a href="#question">연구 질문</a>
+<a href="#risk">데이터 노출 시연</a>
+<a href="#design">학습 설계</a>
+<a href="#evaluation">평가 계획</a>
+</nav>
+<section class="deck-slide deck-cover" id="question">
+<p class="deck-label">IoT Privacy Lab · 온디바이스 연합학습</p>
+<h1>센서 원본을 기기에 두고<br>함께 학습할 수 있을까?</h1>
+<p>한 기기에서 드물게 나타나는 이상 상태를 탐지하려면 여러 기기의 사례가 도움이 될 수 있습니다. 이때 원본 기록을 어디까지 공유해야 할까요?</p>
+<a href="#risk">가상 스마트홈 시연 보기 →</a>
+</section>
+<section class="deck-slide" id="risk">
+<h2>센서 기록을 모으면 생활 패턴의 단서가 됩니다</h2>
+<p>같은 가구의 움직임과 전력 사용량을 시간별로 결합하면 활동이 적은 시간대를 추정할 수 있습니다. 가상 데이터를 24시간분 수집하면 추론 결과를 볼 수 있습니다.</p>
+<details open class="deck-demo">
+<summary>가상 스마트홈 시연 · 브라우저에서 실행</summary>
+
 <section class="controls" aria-label="시뮬레이션 조작"><button id="play" class="btn primary">▶ 데이터 수집 시작</button><button id="step" class="btn">＋ 1시간 진행</button><button id="reset" class="btn">↺ 초기화</button><button id="reveal" class="btn reveal" disabled>🔎 개인정보 추론 보기</button><div class="timebar"><label for="speed">속도</label><select id="speed" class="select"><option value="900">보통</option><option value="350">빠르게</option><option value="110">매우 빠르게</option></select><span>시뮬레이션 시각 <strong id="clock">Day 1 · 00:00</strong></span></div>
 </section>
 <section class="story" aria-label="데이터 흐름">
@@ -39,5 +70,30 @@
 <section class="callout" id="conclusion"><div><strong id="headline">평범한 센서 값이 언제 개인정보가 될까요?</strong><p id="summary">데이터가 한곳에 수집되고 서로 결합되는 순간, 개별 데이터에는 없었던 의미가 드러날 수 있습니다.</p></div><button id="replay" class="btn">다시 시연</button>
 </section>
 <footer class="foot">교육용 가상 시뮬레이션 · 데이터는 외부로 전송되지 않음 · 활동 부재가 실제 취침 또는 외출을 입증하지 않음 · Federated Learning 역시 모델 업데이트 유출 위험이 남을 수 있음</footer>
+</details>
+</section>
+<section class="deck-slide" id="design">
+<h2>기기에서 학습하고 서버에서 업데이트를 합칩니다</h2>
+<ol class="deck-flow">
+<li><strong>공동 모델 배포</strong><p>서버가 현재 모델을 각 기기에 보냅니다.</p></li>
+<li><strong>기기별 학습</strong><p>각 기기가 자체 센서 기록으로 모델을 학습합니다.</p></li>
+<li><strong>서버 집계</strong><p>서버가 모델 업데이트를 합쳐 다음 라운드의 공동 모델을 만듭니다.</p></li>
+</ol>
+<p class="deck-note">학습용 원본은 기기에 남습니다. 모델 업데이트, 대시보드, 운영 로그에도 별도의 정보 노출 경로가 남을 수 있습니다.</p>
+</section>
+<section class="deck-slide" id="evaluation">
+<h2>탐지 성능과 데이터 노출 범위를 비교합니다</h2>
+<div class="tablewrap">
+<table class="deck-table">
+<thead><tr><th scope="col">학습 방식</th><th scope="col">서버로 보내는 학습 정보</th><th scope="col">비교 목적</th></tr></thead>
+<tbody>
+<tr><th scope="row">기기별 독립 학습</th><td>없음</td><td>기기별 데이터만으로 얻는 탐지 성능</td></tr>
+<tr><th scope="row">중앙집중식 학습</th><td>센서 원본</td><td>전체 원본을 모았을 때의 탐지 성능</td></tr>
+<tr><th scope="row">연합학습</th><td>모델 업데이트</td><td>원본을 기기에 두었을 때의 성능과 노출 범위</td></tr>
+</tbody>
+</table>
+</div>
+<p class="deck-note"><strong>후속 실험</strong> · 같은 모델 구조와 평가 데이터로 탐지 재현율과 오탐률을 비교합니다. 기기 밖으로 전송되는 항목과 서버에 저장되는 항목도 기록합니다.</p>
+</section>
 </main>
 </body></html>
