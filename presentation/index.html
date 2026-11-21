@@ -65,14 +65,32 @@
 <p class="lead">EU Data Act는 <strong>2025년 9월 12일부터 적용</strong>되고 있습니다. 모든 조항의 적용 시점이 동일한 것은 아닙니다.</p>
 <p class="source">근거: <a href="https://digital-strategy.ec.europa.eu/en/policies/data-act" target="_blank" rel="noopener">European Commission — Data Act</a> · <a href="https://eur-lex.europa.eu/eli/reg/2023/2854/oj/eng" target="_blank" rel="noopener">Regulation (EU) 2023/2854, Article 50</a></p>
 </section>
-<section class="slide" data-note="법률 준수를 기술 하나만으로 달성할 수는 없습니다. 그래도 불필요한 원본 데이터 이전을 줄이는 설계는 개인정보 처리 위험을 줄이는 실질적인 선택지입니다.">
-<p class="eyebrow">10 / ARCHITECTURAL QUESTION</p><h2>그렇다면 AI 학습은<br><span class="orange">반드시 데이터를 모아야</span> 할까요?</h2>
-<div class="grid two"><div class="card"><span class="pill">Centralized</span><h3 style="margin-top:18px">데이터를 서버로 이동</h3><p>기기별 원본 기록을 클라우드에 전송하여 중앙에서 학습</p></div><div class="card"><span class="pill">On-device + Federated</span><h3 style="margin-top:18px">학습을 데이터 가까이로 이동</h3><p>각 기기에서 학습하고, 보호된 모델 업데이트를 조합하는 접근</p></div></div>
-<div class="callout warn">주의: 연합학습도 자동으로 개인정보 보호를 보장하지 않습니다. <strong>모델 업데이트와 집계 결과에서도 정보가 노출될 수 있습니다.</strong></div>
+<section class="slide" data-note="한 장비에 맞춤 모델을 만들고 충분한 사례를 얻을 수 있다면 독립 학습으로 해결할 수 있습니다. 공통 모델을 처음 보는 가구에도 배포할 때, 훈련 환경의 다양성이 중요하다는 가설을 검증합니다.">
+<p class="eyebrow">10 / GENERALIZATION</p>
+<h2>공통 모델은 <span class="accent">처음 보는 가구</span>에서도 작동해야 합니다.</h2>
+<div class="grid two">
+<div class="card"><h3>한 장비에 맞춘 모델</h3><p>한 장비의 정상 패턴과 이상 사례를 충분히 관측했다면 독립 학습으로 그 장비의 문제를 해결할 수 있습니다.</p></div>
+<div class="card"><h3>새 가구에 배포할 공통 모델</h3><p>전력이 크게 오르는 시간대와 빈도는 가구마다 다릅니다. 한 가구에서 익힌 정상 패턴을 그대로 적용하면 다른 가구의 정상 활동을 이상으로 판단할 수 있습니다.</p></div>
+</div>
+<div class="callout">여러 환경의 정상 패턴과 드문 이상 사례를 공동 모델에 반영하면, 새로운 가구에서도 잘 작동하는지 검증할 수 있습니다.</div>
 </section>
-<section class="slide" data-note="이 슬라이드가 본론 시작점입니다. Device–Edge–Cloud는 더 나은 효율을 줄 수 있지만 Edge를 추가 신뢰 경계로 도입합니다. 여기서 다음 섹션인 Open Issue로 자연스럽게 넘어갑니다.">
-<p class="eyebrow">11 / RESEARCH QUESTION</p><div class="question-mark">?</div><h1>데이터는 디바이스에.<br><span class="accent">학습은 함께.</span><br>개인정보는 안전하게?</h1>
-<p class="lead">Device–Edge–Cloud 환경에서 원본 데이터의 중앙 수집을 최소화하면서도 학습을 가능하게 하고, 중간 계층의 정보 노출까지 줄이는 아키텍처를 어떻게 설계할 수 있을까?</p>
+<section class="slide" data-note="중앙집중식 학습은 여러 가구의 원본을 직접 활용하는 비교 기준입니다. 이 프로젝트의 연합학습 설계에서는 서버가 공동 모델을 배포하고 업데이트를 집계하며, 각 기기가 원본으로 모델을 학습합니다.">
+<p class="eyebrow">11 / ARCHITECTURE</p>
+<h2>여러 가구의 경험을 <span class="accent">한 모델에</span> 어떻게 반영할까요?</h2>
+<div class="grid two">
+<div class="card"><h3>중앙집중식 학습</h3><p>서버가 여러 가구의 원본을 모아 공동 모델을 학습합니다. 여러 환경을 한 모델에 반영하는 직접적인 방법이며, 서버에 가구별 활동 기록이 쌓입니다.</p></div>
+<div class="card"><h3>온디바이스 연합학습</h3><p>기기가 원본으로 학습하고 모델 업데이트를 보냅니다. 서버는 업데이트를 집계해 다음 공동 모델을 배포합니다.</p></div>
+</div>
+<div class="callout warn">연합학습에서도 모델 업데이트나 운영 로그를 통해 정보가 드러날 수 있습니다.</div>
+</section>
+<section class="slide" data-note="평가 가구의 데이터는 학습과 임계값 조정에서 모두 제외합니다. 독립 학습 모델도 같은 평가 가구에서 테스트합니다. 공동 학습의 효과와 원본을 공유하는 방식에 따른 차이를 각각 비교합니다.">
+<p class="eyebrow">12 / RESEARCH QUESTION</p>
+<h2>원본을 기기에 두고도 <span class="accent">새 가구에 일반화</span>할 수 있을까요?</h2>
+<p class="lead">기기별 독립 학습, 중앙집중식 학습, 연합학습을 학습에 참여하지 않은 같은 가구에서 평가합니다.</p>
+<div class="grid two">
+<div class="card"><h3>일반화 성능</h3><p>같은 모델 구조를 사용하고, 새 가구에서의 이상 탐지 재현율과 오탐률을 비교합니다.</p></div>
+<div class="card"><h3>데이터 노출 범위</h3><p>원본 기록, 모델 업데이트, 운영 로그 중 어떤 정보가 기기 밖으로 나가고 서버에 저장되는지 확인합니다.</p></div>
+</div>
 <div class="actions"><a class="btn" href="../dashboard/" target="_blank" rel="noopener">IoT 데모 다시 열기 ↗</a><a class="btn secondary" href="https://github.com/bbangya1/iot-privacy-lab" target="_blank" rel="noopener">GitHub Repository ↗</a></div>
 </section>
 <section class="slide" data-note="이 페이지는 발표 도중에는 건너뛰어도 좋습니다. 출처와 주의사항을 한 장으로 모아, 질문이 들어왔을 때 설명할 수 있게 구성했습니다.">
