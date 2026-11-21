@@ -56,3 +56,15 @@ python3 -m http.server 8000
 - 72시간에서 이벤트 144개, 레코드 72개가 표시되고 수집이 종료되는지 확인합니다.
 - 초기화와 다시 시연으로 센서·표·히트맵·추론 결과가 초기 상태로 돌아가는지 확인합니다.
 - 모바일 너비와 저장소 하위 경로에서 CSS·JavaScript가 정상 로드되는지 확인합니다.
+
+## 기준선 실험 직접 실행
+
+프로젝트 루트에서 Python 3.10~3.12로 실행합니다. 합성 전력 데이터는 실행할 때 생성됩니다.
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r experiments/requirements.txt
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .venv/bin/python experiments/baselines.py --seeds 42 --output /tmp/iot-baselines-results.json
+```
+
+`--seeds 42 43 44`를 사용하면 [프로젝트 개요](PROJECT_OVERVIEW.md)의 비교 조건을 재현할 수 있습니다. 터미널에는 이상 사건 재현율, 정상 분당 오탐률, 45분 이상 연속 작동 중인 정상 시점의 오탐률, 탐지된 사건의 경보 지연 중앙값이 표시됩니다. JSON에는 평가 가구별 결과와 검증에서 선택한 임계값이 들어갑니다. 지연 계산에는 탐지된 사건이 포함되므로 재현율과 함께 읽습니다.
